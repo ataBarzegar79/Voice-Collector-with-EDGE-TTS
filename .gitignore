@@ -1,5 +1,6 @@
 .output
 .venv
+.env
 /output/*
 /venv/*
 /.idea

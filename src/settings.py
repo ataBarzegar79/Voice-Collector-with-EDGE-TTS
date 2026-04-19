@@ -1,11 +1,33 @@
-DEFAULT_SENTENCES = [
-    "What is the weather in Helsinki?",
-    "What is the weather in Hormuz?",
-]
+import os
+import json
+from pathlib import Path
+from dotenv import load_dotenv
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-DEFAULT_MINUTES_PER_SENTENCE = 10
-DEFAULT_SECONDS_PER_CLIP = 3
-OUTPUT_DIR = "output"
+
+def load_sentences() -> list[str]:
+    fallback = [
+        "What is the weather in Helsinki?",
+        "What is the weather in Paris?",
+    ]
+    sentences_path = Path(__file__).resolve().parent.parent / "sentences.json"
+    try:
+        data = json.loads(sentences_path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return fallback
+
+    sentences = data.get("sentences") if isinstance(data, dict) else None
+    if not isinstance(sentences, list):
+        return fallback
+
+    parsed = [item.strip() for item in sentences if isinstance(item, str) and item.strip()]
+    return parsed or fallback
+
+
+DEFAULT_SENTENCES = load_sentences()
+DEFAULT_MINUTES_PER_SENTENCE = os.getenv("DEFAULT_MINUTES_PER_SENTENCE", 10)
+DEFAULT_SECONDS_PER_CLIP = os.getenv("DEFAULT_SECONDS_PER_CLIP", 3)
+OUTPUT_DIR = 'output'
 PROGRESS_LOG_EVERY_N_CLIPS = 25
 
 RATE_CHOICES = ["-10%", "-5%", "+0%", "+5%", "+10%"]
