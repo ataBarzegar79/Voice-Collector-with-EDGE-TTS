@@ -3,11 +3,11 @@ import re
 import subprocess
 import uuid
 from pathlib import Path
-
 import edge_tts
 import imageio_ffmpeg
 
 from src.models import VoiceInfo
+from src.wav_combiner import combine_wav_files_in_dir
 from src.settings import (
     PITCH_CHOICES,
     PROGRESS_LOG_EVERY_N_CLIPS,
@@ -68,8 +68,8 @@ def get_random_pitch() -> str:
 
 def should_log_progress(clip_index: int, total_number_of_clips: int) -> bool:
     return (
-        (clip_index + 1) % PROGRESS_LOG_EVERY_N_CLIPS == 0
-        or clip_index == total_number_of_clips - 1
+            (clip_index + 1) % PROGRESS_LOG_EVERY_N_CLIPS == 0
+            or clip_index == total_number_of_clips - 1
     )
 
 
@@ -95,11 +95,11 @@ async def synthesize_one(text: str, sentence_dir: Path) -> None:
 
 
 async def generate_for_sentence(
-    sentence: str,
-    sentence_idx: int,
-    total_minutes: float,
-    approx_seconds_per_clip: float,
-    out_root: Path,
+        sentence: str,
+        sentence_idx: int,
+        total_minutes: float,
+        approx_seconds_per_clip: float,
+        out_root: Path,
 ) -> None:
     number_of_clips = calculate_number_of_clips(total_minutes, approx_seconds_per_clip)
     print(f"Sentence {sentence_idx}: generating {number_of_clips} clips")
@@ -109,3 +109,5 @@ async def generate_for_sentence(
         await synthesize_one(text=sentence, sentence_dir=sentence_dir)
         if should_log_progress(i, number_of_clips):
             log_progress(i, number_of_clips, approx_seconds_per_clip)
+
+    combine_wav_files_in_dir(sentence_dir=sentence_dir)
