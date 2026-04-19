@@ -3,9 +3,14 @@ DEFAULT_SENTENCES = [
     "What is the weather in Hormuz?",
 ]
 
-TOTAL_MIN_PER_SENTENCE = 10
-SEC_PER_VOICE = 3
+DEFAULT_MINUTES_PER_SENTENCE = 10
+DEFAULT_SECONDS_PER_CLIP = 3
 OUTPUT_DIR = "output"
+PROGRESS_LOG_EVERY_N_CLIPS = 25
+
+RATE_CHOICES = ["-10%", "-5%", "+0%", "+5%", "+10%"]
+PITCH_CHOICES = ["-4Hz", "-2Hz", "+0Hz", "+2Hz", "+4Hz"]
+
 VOICE_POOL = [
     {"name": "en-US-JennyNeural", "gender": "Female", "accent": "US"},
     {"name": "en-AU-NatashaNeural", "gender": "Female", "accent": "AU"},
