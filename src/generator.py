@@ -1,9 +1,11 @@
 import random
 import re
+import subprocess
 import uuid
 from pathlib import Path
 
 import edge_tts
+import imageio_ffmpeg
 
 from src.models import VoiceInfo
 from src.settings import (
@@ -35,7 +37,25 @@ def create_sentence_dir(sentence: str, out_root: Path, sentence_idx: int) -> Pat
 
 
 def create_file_name(voice_info: VoiceInfo) -> str:
-    return f"voice{voice_info['accent']}_{voice_info['gender'].lower()}_{uuid.uuid4()}.mp3"
+    return f"voice{voice_info['accent']}_{voice_info['gender'].lower()}_{uuid.uuid4()}.wav"
+
+
+def convert_mp3_to_wav(mp3_path: Path, wav_path: Path) -> None:
+    ffmpeg_path = imageio_ffmpeg.get_ffmpeg_exe()
+    subprocess.run(
+        [
+            ffmpeg_path,
+            "-y",
+            "-i",
+            str(mp3_path),
+            str(wav_path),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    if mp3_path.exists():
+        mp3_path.unlink()
 
 
 def get_random_rate() -> str:
@@ -66,10 +86,12 @@ async def synthesize_one(text: str, sentence_dir: Path) -> None:
     pitch = get_random_pitch()
 
     file_name = create_file_name(voice_info=voice)
-    clip_path = sentence_dir / file_name
+    wav_path = sentence_dir / file_name
+    mp3_path = wav_path.with_suffix(".mp3")
 
     communicate = edge_tts.Communicate(text=text, rate=rate, pitch=pitch, voice=voice["name"])
-    await communicate.save(str(clip_path))
+    await communicate.save(str(mp3_path))
+    convert_mp3_to_wav(mp3_path=mp3_path, wav_path=wav_path)
 
 
 async def generate_for_sentence(
